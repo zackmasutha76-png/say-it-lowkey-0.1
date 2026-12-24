@@ -295,3 +295,139 @@ dialog p{margin-bottom:10px}
 </script>
 </body>
 </html>
+<dialog id="aboutM"><h2>About</h2><p>lowkey is a tiny anonymous signals site. No accounts, no emails, no tracking. Your name is made up and lives only in your browser.</p><button class="btn ghost" data-close>Close</button></dialog>
+<dialog id="faqM"><h2>FAQ</h2><p><b>Who can see who I am?</b> Nobody. You get a random name, and you can change it any time.</p><p><b>Where is my stuff saved?</b> In this browser on this device. Clearing your browser data clears it.</p><p><b>Can I get signals from other people?</b> Only from people using the same browser. This version has no server.</p><button class="btn ghost" data-close>Close</button></dialog>
+<dialog id="privM"><h2>Privacy</h2><p>We collect nothing. No cookies, no analytics, no sign-up. Your anon name, signals and comments are stored in your browser's local storage and never leave your device.</p><button class="btn ghost" data-close>Close</button></dialog>
+<dialog id="termsM"><h2>Terms</h2><p>Be kind. No harassment, no links, no spam. This is a hobby project, provided as is.</p><button class="btn ghost" data-close>Close</button></dialog>
+<dialog id="nameM"><h2>Your anon name</h2><p>Pick any name, or keep the random one.</p><input id="nameInput" maxlength="24" autocomplete="off"><div class="err" id="nameErr" role="alert"></div><button class="btn" id="nameSave">Save name</button> <button class="btn ghost" id="nameRandom">Random</button> <button class="btn ghost" data-close>Close</button></dialog>
+<div class="cookie hidden" id="notice"><b>Heads up.</b> This site saves your name and posts in your browser. Nothing is sent anywhere. <button class="btn" id="noticeOk" style="margin-top:8px">Got it</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  var store={
+    get:function(k,d){try{var v=localStorage.getItem('lowkey:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set:function(k,v){try{localStorage.setItem('lowkey:'+k,JSON.stringify(v))}catch(e){}}
+  };
+  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+
+  /* theme: saved choice wins, otherwise follow the phone */
+  var mq=window.matchMedia('(prefers-color-scheme: dark)');
+  function setTheme(t){
+    document.documentElement.setAttribute('data-theme',t);
+    $('#themeBtn').textContent=t==='dark'?'Light':'Dark';
+  }
+  setTheme(store.get('theme',null)||(mq.matches?'dark':'light'));
+  mq.addEventListener&&mq.addEventListener('change',function(e){if(!store.get('theme',null))setTheme(e.matches?'dark':'light')});
+  $('#themeBtn').onclick=function(){
+    var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    store.set('theme',t);setTheme(t);
+  };
+
+  /* anon name */
+  var A=['quiet','soft','neon','pale','lucky','sleepy','wild','tiny','cosmic','velvet','salty','mellow'];
+  var B=['fox','moth','panda','comet','otter','ghost','pixel','cloud','tiger','lemon','robin','echo'];
+  function randName(){return A[Math.floor(Math.random()*A.length)]+B[Math.floor(Math.random()*B.length)]+Math.floor(10+Math.random()*90)}
+  var me=store.get('me',null);
+  if(!me){me=randName();store.set('me',me)}
+  function showMe(){$('#meBtn').textContent='@'+me;$('#shareUrl').textContent=location.href.split('#')[0]+'#u/'+encodeURIComponent(me)}
+  showMe();
+
+  function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},2200)}
+  function ago(ts){var s=Math.floor((Date.now()-ts)/1000);if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return Math.floor(s/86400)+' d ago'}
+
+  /* tabs */
+  function tab(name){
+    $$('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===name)});
+    ['send','inbox','wall','link'].forEach(function(n){$('#tab-'+n).classList.toggle('hidden',n!==name)});
+    if(name==='inbox')drawInbox();if(name==='wall')drawWall();
+  }
+  $$('nav.tabs button').forEach(function(b){b.onclick=function(){tab(b.dataset.tab)}});
+
+  /* modals */
+  $$('[data-modal]').forEach(function(a){a.onclick=function(){$('#'+a.dataset.modal).showModal()}});
+  $$('[data-close]').forEach(function(b){b.onclick=function(){b.closest('dialog').close()}});
+  $('#meBtn').onclick=function(){$('#nameInput').value=me;$('#nameErr').textContent='';$('#nameM').showModal()};
+  $('#nameRandom').onclick=function(){$('#nameInput').value=randName()};
+  $('#nameSave').onclick=function(){
+    var v=$('#nameInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+    if(v.length<3){$('#nameErr').textContent='Use at least 3 letters or numbers.';return}
+    me=v;store.set('me',me);store.set('named',true);showMe();$('#nameM').close();toast('Name saved: @'+me);
+  };
+
+  /* first visit: ask for a name right away */
+  if(!store.get('named',false)){
+    $('#nameInput').value='';$('#nameInput').placeholder='Type your name';$('#nameErr').textContent='';
+    $('#nameM').showModal();
+    $('#nameInput').focus();
+  }
+
+  /* notice */
+  if(!store.get('noticeOk',false))$('#notice').classList.remove('hidden');
+  $('#noticeOk').onclick=function(){store.set('noticeOk',true);$('#notice').classList.add('hidden')};
+
+  /* send a signal */
+  var type='crush',vis='unknown',lastSend=0;
+  $$('#typePick .pick').forEach(function(b){b.onclick=function(){type=b.dataset.type;$$('#typePick .pick').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
+  $$('#visPick .pick').forEach(function(b){b.onclick=function(){vis=b.dataset.vis;$$('#visPick .pick').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
+  var LABEL={friend:['Just a friend','t-friend'],wanna:['Wanna be friends','t-wanna'],crush:['I have a crush on you','t-crush']};
+  $('#sendBtn').onclick=function(){
+    var to=$('#toName').value.trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,'');
+    var note=$('#note').value.trim();var err=$('#sendErr');
+    if(!to){err.textContent='Type the anon name of who it is for.';return}
+    if(/https?:|www\./i.test(note)){err.textContent='Links are not allowed in notes.';return}
+    if(Date.now()-lastSend<3000){err.textContent='Slow down. Wait a few seconds.';return}
+    err.textContent='';lastSend=Date.now();
+    var all=store.get('signals',[]);
+    all.push({to:to,from:vis==='known'?me:null,type:type,note:note,at:Date.now()});
+    store.set('signals',all);
+    $('#note').value='';toast('Signal sent to @'+to);
+  };
+
+  function drawInbox(){
+    var mine=store.get('signals',[]).filter(function(s){return s.to===me}).reverse();
+    $('#inboxList').innerHTML=mine.length?mine.map(function(s){
+      return '<div class="item"><div class="meta"><span><span class="tag '+LABEL[s.type][1]+'">'+LABEL[s.type][0]+'</span>from '+(s.from?'@'+esc(s.from):'someone')+'</span><span>'+ago(s.at)+'</span></div>'+(s.note?'<p>'+esc(s.note)+'</p>':'')+'</div>';
+    }).join(''):'<div class="empty">Nothing yet. Send one to your own name to test it.</div>';
+  }
+
+  /* wall */
+  var lastPost=0;
+  $('#wallBtn').onclick=function(){
+    var t=$('#wallText').value.trim();var err=$('#wallErr');
+    if(!t){err.textContent='Write something first.';return}
+    if(/https?:|www\./i.test(t)){err.textContent='Links are not allowed.';return}
+    if(Date.now()-lastPost<3000){err.textContent='Slow down. Wait a few seconds.';return}
+    err.textContent='';lastPost=Date.now();
+    var w=store.get('wall',[]);w.push({by:me,text:t,at:Date.now(),id:Date.now()+'-'+Math.random().toString(36).slice(2,6)});
+    store.set('wall',w);$('#wallText').value='';drawWall();
+  };
+  function drawWall(){
+    var w=store.get('wall',[]).slice().reverse();
+    $('#wallList').innerHTML=w.length?w.map(function(c){
+      return '<div class="item"><div class="meta"><span>@'+esc(c.by)+'</span><span>'+ago(c.at)+(c.by===me?' <a href="#" data-del="'+c.id+'">delete</a>':'')+'</span></div><p>'+esc(c.text)+'</p></div>';
+    }).join(''):'<div class="empty">No comments yet. Be first.</div>';
+    $$('[data-del]').forEach(function(a){a.onclick=function(e){e.preventDefault();store.set('wall',store.get('wall',[]).filter(function(c){return c.id!==a.dataset.del}));drawWall()}});
+  }
+
+  /* link tab */
+  $('#copyBtn').onclick=function(){
+    var u=$('#shareUrl').textContent;
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link copied')},function(){toast('Copy it by hand')});
+  };
+  $('#shareBtn').onclick=function(){
+    var u=$('#shareUrl').textContent;
+    if(navigator.share)navigator.share({title:'lowkey',text:'Send me a signal',url:u}).catch(function(){});else toast('Sharing is not supported here. Use Copy.');
+  };
+
+  /* open someone's link: #u/name fills in the send form */
+  function route(){
+    var h=location.hash.replace(/^#/,'');
+    if(h.indexOf('u/')===0){$('#toName').value=decodeURIComponent(h.slice(2));tab('send')}
+  }
+  window.addEventListener('hashchange',route);route();
+})();
+</script>
+</body>
+</html>
