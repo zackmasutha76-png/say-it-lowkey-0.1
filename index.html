@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lowkey</title>
+<meta name="description" content="Send an anonymous signal. Just a friend, wanna be friends, or a crush. No sign-up.">
+<meta name="theme-color" content="#ff2e63">
+<meta property="og:title" content="lowkey">
+<meta property="og:description" content="Send an anonymous signal. No sign-up.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff2e63'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4efe6; --ink:#16121a; --card:#ffffff; --line:#16121a;
+  --pink:#ff2e63; --lime:#c6f432; --sky:#7ad7ff; --muted:#6b6270;
+  --shadow:4px 4px 0 var(--ink);
+}
+:root[data-theme="dark"]{
+  --bg:#121016; --ink:#f4efe6; --card:#1c1822; --line:#f4efe6;
+  --muted:#a79fb0; --shadow:4px 4px 0 var(--pink);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Figtree',system-ui,sans-serif;font-size:17px;line-height:1.5;min-height:100vh}
+h1,h2,h3,.brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-0.03em;line-height:1}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--lime);color:#16121a;padding:8px 12px;z-index:99}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px 120px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{font-size:30px}.brand b{color:var(--pink)}
+.tools{display:flex;gap:8px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;min-height:44px}
+.chip:hover{background:var(--lime);color:#16121a}
+.hero{padding:28px 0 8px}
+.hero h1{font-size:clamp(44px,12vw,84px)}
+.hero h1 span{display:inline-block;background:var(--pink);color:#fff;padding:0 .15em;transform:rotate(-2deg)}
+.hero p{margin-top:16px;max-width:30ch;color:var(--muted);font-size:19px}
+nav.tabs{display:flex;gap:8px;margin:28px 0 18px;overflow-x:auto;padding-bottom:6px}
+nav.tabs button{white-space:nowrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer;font-weight:600;min-height:44px}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);box-shadow:var(--shadow)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.card h2{font-size:26px;margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:14px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,textarea{width:100%;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:96px;resize:vertical}
+.err{color:var(--pink);font-weight:600;min-height:1.4em;margin-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.pick{flex:1;min-width:150px;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.pick small{display:block;color:var(--muted)}
+.pick[aria-pressed="true"]{background:var(--lime);color:#16121a;box-shadow:var(--shadow)}
+.pick[aria-pressed="true"] small{color:#16121a}
+.btn{background:var(--pink);color:#fff;border:2px solid var(--line);border-radius:14px;padding:13px 20px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);min-height:48px;margin-top:14px}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.item{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--bg)}
+.item .meta{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}
+.tag{display:inline-block;border:2px solid var(--line);border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;margin-right:6px}
+.t-friend{background:var(--sky);color:#16121a}.t-wanna{background:var(--lime);color:#16121a}.t-crush{background:var(--pink);color:#fff}
+.empty{text-align:center;color:var(--muted);padding:26px 8px}
+.share{word-break:break-all;background:var(--bg);border:2px dashed var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;transition:transform .25s;z-index:50}
+.toast.show{transform:translate(-50%,0)}
+footer{margin-top:30px;color:var(--muted);font-size:14px;display:flex;gap:16px;flex-wrap:wrap}
+footer a{color:inherit;cursor:pointer;text-decoration:underline}
+dialog{border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:22px;max-width:440px;width:calc(100% - 32px);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{font-size:26px;margin-bottom:10px}
+dialog p{margin-bottom:10px}
+.cookie{position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);z-index:40}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="top">
+  <div class="brand">low<b>key</b></div>
+  <div class="tools">
+    <button class="chip" id="themeBtn" aria-label="Switch light or dark">Dark</button>
+    <button class="chip" id="meBtn" aria-label="Change your name">anon</button>
+  </div>
+</header>
+<main id="main">
+<section class="hero">
+  <h1>Say it <span>lowkey.</span></h1>
+  <p>Send a friend, a wanna-be-friend or a crush signal. No account. Nobody sees who you are.</p>
+</section>
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="send" aria-selected="true">Send a signal</button>
+  <button role="tab" data-tab="inbox" aria-selected="false">My inbox</button>
+  <button role="tab" data-tab="wall" aria-selected="false">Wall</button>
+  <button role="tab" data-tab="link" aria-selected="false">My link</button>
+</nav>
+
+<section id="tab-send" class="card">
+  <h2>Send a signal</h2>
+  <p class="sub">Pick one, add a note if you want, and send it.</p>
+  <label for="toName">Who is it for? Their anon name</label>
+  <input id="toName" maxlength="24" placeholder="e.g. quietfox42" autocomplete="off">
+  <label>What are you sending?</label>
+  <div class="row" id="typePick">
+    <button class="pick" data-type="friend" aria-pressed="false">Just a friend<small>Solid platonic energy</small></button>
+    <button class="pick" data-type="wanna" aria-pressed="false">Wanna be friends<small>Open to linking up</small></button>
+    <button class="pick" data-type="crush" aria-pressed="true">I have a crush on you<small>Quietly catching feelings</small></button>
+  </div>
+  <label>Show your name?</label>
+  <div class="row" id="visPick">
+    <button class="pick" data-vis="unknown" aria-pressed="true">Unknown<small>Totally anonymous</small></button>
+    <button class="pick" data-vis="known" aria-pressed="false">Known<small>Show my anon name</small></button>
+  </div>
+  <label for="note">Short note (optional)</label>
+  <textarea id="note" maxlength="140" placeholder="One line, max 140 characters"></textarea>
+  <div class="err" id="sendErr" role="alert"></div>
+  <button class="btn" id="sendBtn">Send signal</button>
+</section>
+
+<section id="tab-inbox" class="card hidden">
+  <h2>My inbox</h2>
+  <p class="sub">Signals sent to your anon name, on this device.</p>
+  <div id="inboxList"></div>
+</section>
+
+<section id="tab-wall" class="card hidden">
+  <h2>Public wall</h2>
+  <p class="sub">Say something. Links are blocked. One post every few seconds.</p>
+  <label for="wallText">Your comment</label>
+  <textarea id="wallText" maxlength="200" placeholder="Keep it kind"></textarea>
+  <div class="err" id="wallErr" role="alert"></div>
+  <button class="btn" id="wallBtn">Post</button>
+  <div id="wallList"></div>
+</section>
+
+<section id="tab-link" class="card hidden">
+  <h2>My link</h2>
+  <p class="sub">Your personal link. Put it on your socials.</p>
+  <div class="share" id="shareUrl"></div>
+  <button class="btn" id="copyBtn">Copy link</button>
+  <button class="btn ghost" id="shareBtn">Share</button>
+</section>
+</main>
+<footer>
+  <a data-modal="aboutM">About</a><a data-modal="faqM">FAQ</a><a data-modal="privM">Privacy</a><a data-modal="termsM">Terms</a>
+</footer>
+</div>
+<dialog id="aboutM"><h2>About</h2><p>lowkey is a tiny anonymous signals site. No accounts, no emails, no tracking. Your name is made up and lives only in your browser.</p><button class="btn ghost" data-close>Close</button></dialog>
+<dialog id="faqM"><h2>FAQ</h2><p><b>Who can see who I am?</b> Nobody. You get a random name, and you can change it any time.</p><p><b>Where is my stuff saved?</b> In this browser on this device. Clearing your browser data clears it.</p><p><b>Can I get signals from other people?</b> Only from people using the same browser. This version has no server.</p><button class="btn ghost" data-close>Close</button></dialog>
+<dialog id="privM"><h2>Privacy</h2><p>We collect nothing. No cookies, no analytics, no sign-up. Your anon name, signals and comments are stored in your browser's local storage and never leave your device.</p><button class="btn ghost" data-close>Close</button></dialog>
+<dialog id="termsM"><h2>Terms</h2><p>Be kind. No harassment, no links, no spam. This is a hobby project, provided as is.</p><button class="btn ghost" data-close>Close</button></dialog>
+<dialog id="nameM"><h2>Your anon name</h2><p>Pick any name, or keep the random one.</p><input id="nameInput" maxlength="24" autocomplete="off"><div class="err" id="nameErr" role="alert"></div><button class="btn" id="nameSave">Save name</button> <button class="btn ghost" id="nameRandom">Random</button> <button class="btn ghost" data-close>Close</button></dialog>
+<div class="cookie hidden" id="notice"><b>Heads up.</b> This site saves your name and posts in your browser. Nothing is sent anywhere. <button class="btn" id="noticeOk" style="margin-top:8px">Got it</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  var store={
+    get:function(k,d){try{var v=localStorage.getItem('lowkey:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+    set:function(k,v){try{localStorage.setItem('lowkey:'+k,JSON.stringify(v))}catch(e){}}
+  };
+  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+
+  /* theme: saved choice wins, otherwise follow the phone */
+  var mq=window.matchMedia('(prefers-color-scheme: dark)');
+  function setTheme(t){
+    document.documentElement.setAttribute('data-theme',t);
+    $('#themeBtn').textContent=t==='dark'?'Light':'Dark';
+  }
+  setTheme(store.get('theme',null)||(mq.matches?'dark':'light'));
+  mq.addEventListener&&mq.addEventListener('change',function(e){if(!store.get('theme',null))setTheme(e.matches?'dark':'light')});
+  $('#themeBtn').onclick=function(){
+    var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    store.set('theme',t);setTheme(t);
+  };
+
+  /* anon name */
+  var A=['quiet','soft','neon','pale','lucky','sleepy','wild','tiny','cosmic','velvet','salty','mellow'];
+  var B=['fox','moth','panda','comet','otter','ghost','pixel','cloud','tiger','lemon','robin','echo'];
+  function randName(){return A[Math.floor(Math.random()*A.length)]+B[Math.floor(Math.random()*B.length)]+Math.floor(10+Math.random()*90)}
+  var me=store.get('me',null);
+  if(!me){me=randName();store.set('me',me)}
+  function showMe(){$('#meBtn').textContent='@'+me;$('#shareUrl').textContent=location.href.split('#')[0]+'#u/'+encodeURIComponent(me)}
+  showMe();
+
+  function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},2200)}
+  function ago(ts){var s=Math.floor((Date.now()-ts)/1000);if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return Math.floor(s/86400)+' d ago'}
+
+  /* tabs */
+  function tab(name){
+    $$('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===name)});
+    ['send','inbox','wall','link'].forEach(function(n){$('#tab-'+n).classList.toggle('hidden',n!==name)});
+    if(name==='inbox')drawInbox();if(name==='wall')drawWall();
+  }
+  $$('nav.tabs button').forEach(function(b){b.onclick=function(){tab(b.dataset.tab)}});
+
+  /* modals */
+  $$('[data-modal]').forEach(function(a){a.onclick=function(){$('#'+a.dataset.modal).showModal()}});
+  $$('[data-close]').forEach(function(b){b.onclick=function(){b.closest('dialog').close()}});
+  $('#meBtn').onclick=function(){$('#nameInput').value=me;$('#nameErr').textContent='';$('#nameM').showModal()};
+  $('#nameRandom').onclick=function(){$('#nameInput').value=randName()};
+  $('#nameSave').onclick=function(){
+    var v=$('#nameInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+    if(v.length<3){$('#nameErr').textContent='Use at least 3 letters or numbers.';return}
+    me=v;store.set('me',me);showMe();$('#nameM').close();toast('Name saved: @'+me);
+  };
+
+  /* notice */
+  if(!store.get('noticeOk',false))$('#notice').classList.remove('hidden');
+  $('#noticeOk').onclick=function(){store.set('noticeOk',true);$('#notice').classList.add('hidden')};
+
+  /* send a signal */
+  var type='crush',vis='unknown',lastSend=0;
+  $$('#typePick .pick').forEach(function(b){b.onclick=function(){type=b.dataset.type;$$('#typePick .pick').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
+  $$('#visPick .pick').forEach(function(b){b.onclick=function(){vis=b.dataset.vis;$$('#visPick .pick').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
+  var LABEL={friend:['Just a friend','t-friend'],wanna:['Wanna be friends','t-wanna'],crush:['I have a crush on you','t-crush']};
+  $('#sendBtn').onclick=function(){
+    var to=$('#toName').value.trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,'');
+    var note=$('#note').value.trim();var err=$('#sendErr');
+    if(!to){err.textContent='Type the anon name of who it is for.';return}
+    if(/https?:|www\./i.test(note)){err.textContent='Links are not allowed in notes.';return}
+    if(Date.now()-lastSend<3000){err.textContent='Slow down. Wait a few seconds.';return}
+    err.textContent='';lastSend=Date.now();
+    var all=store.get('signals',[]);
+    all.push({to:to,from:vis==='known'?me:null,type:type,note:note,at:Date.now()});
+    store.set('signals',all);
+    $('#note').value='';toast('Signal sent to @'+to);
+  };
+
+  function drawInbox(){
+    var mine=store.get('signals',[]).filter(function(s){return s.to===me}).reverse();
+    $('#inboxList').innerHTML=mine.length?mine.map(function(s){
+      return '<div class="item"><div class="meta"><span><span class="tag '+LABEL[s.type][1]+'">'+LABEL[s.type][0]+'</span>from '+(s.from?'@'+esc(s.from):'someone')+'</span><span>'+ago(s.at)+'</span></div>'+(s.note?'<p>'+esc(s.note)+'</p>':'')+'</div>';
+    }).join(''):'<div class="empty">Nothing yet. Send one to your own name to test it.</div>';
+  }
+
+  /* wall */
+  var lastPost=0;
+  $('#wallBtn').onclick=function(){
+    var t=$('#wallText').value.trim();var err=$('#wallErr');
+    if(!t){err.textContent='Write something first.';return}
+    if(/https?:|www\./i.test(t)){err.textContent='Links are not allowed.';return}
+    if(Date.now()-lastPost<3000){err.textContent='Slow down. Wait a few seconds.';return}
+    err.textContent='';lastPost=Date.now();
+    var w=store.get('wall',[]);w.push({by:me,text:t,at:Date.now(),id:Date.now()+'-'+Math.random().toString(36).slice(2,6)});
+    store.set('wall',w);$('#wallText').value='';drawWall();
+  };
+  function drawWall(){
+    var w=store.get('wall',[]).slice().reverse();
+    $('#wallList').innerHTML=w.length?w.map(function(c){
+      return '<div class="item"><div class="meta"><span>@'+esc(c.by)+'</span><span>'+ago(c.at)+(c.by===me?' <a href="#" data-del="'+c.id+'">delete</a>':'')+'</span></div><p>'+esc(c.text)+'</p></div>';
+    }).join(''):'<div class="empty">No comments yet. Be first.</div>';
+    $$('[data-del]').forEach(function(a){a.onclick=function(e){e.preventDefault();store.set('wall',store.get('wall',[]).filter(function(c){return c.id!==a.dataset.del}));drawWall()}});
+  }
+
+  /* link tab */
+  $('#copyBtn').onclick=function(){
+    var u=$('#shareUrl').textContent;
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link copied')},function(){toast('Copy it by hand')});
+  };
+  $('#shareBtn').onclick=function(){
+    var u=$('#shareUrl').textContent;
+    if(navigator.share)navigator.share({title:'lowkey',text:'Send me a signal',url:u}).catch(function(){});else toast('Sharing is not supported here. Use Copy.');
+  };
+
+  /* open someone's link: #u/name fills in the send form */
+  function route(){
+    var h=location.hash.replace(/^#/,'');
+    if(h.indexOf('u/')===0){$('#toName').value=decodeURIComponent(h.slice(2));tab('send')}
+  }
+  window.addEventListener('hashchange',route);route();
+})();
+</script>
+</body>
+</html>
