@@ -17,10 +17,12 @@
   --bg:#f4efe6; --ink:#16121a; --card:#ffffff; --line:#16121a;
   --pink:#ff2e63; --lime:#c6f432; --sky:#7ad7ff; --muted:#6b6270;
   --shadow:4px 4px 0 var(--ink);
+  --hero:#16121a;
 }
 :root[data-theme="dark"]{
   --bg:#121016; --ink:#f4efe6; --card:#1c1822; --line:#f4efe6;
   --muted:#a79fb0; --shadow:4px 4px 0 var(--pink);
+  --hero:#f4efe6;
 }
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
@@ -38,7 +40,9 @@ header.top{display:flex;align-items:center;justify-content:space-between;padding
 .hero{padding:28px 0 8px}
 .hero h1{font-size:clamp(44px,12vw,84px)}
 .hero h1 span{display:inline-block;background:var(--pink);color:#fff;padding:0 .15em;transform:rotate(-2deg)}
-.hero p{margin-top:16px;max-width:30ch;color:#b6ff1a;font-size:19px;font-weight:600;text-shadow:-1px -1px 0 #16121a,1px -1px 0 #16121a,-1px 1px 0 #16121a,1px 1px 0 #16121a,0 2px 8px rgba(0,0,0,.35)}
+.hero p{margin-top:16px;max-width:30ch;color:var(--hero);font-size:19px;font-weight:600}
+.hero p.vibe{margin-top:10px;font-weight:700;color:var(--hero)}
+.hero p.streak{margin-top:6px;font-weight:700;color:var(--hero)}
 nav.tabs{display:flex;gap:8px;margin:28px 0 18px;overflow-x:auto;padding-bottom:6px}
 nav.tabs button{white-space:nowrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer;font-weight:600;min-height:44px}
 nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);box-shadow:var(--shadow)}
@@ -72,8 +76,6 @@ dialog{border:2px solid var(--line);border-radius:18px;background:var(--card);co
 dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog h2{font-size:26px;margin-bottom:10px}
 dialog p{margin-bottom:10px}
-.hero p.vibe{margin-top:10px;font-weight:700;color:#b6ff1a}
-.hero p.streak{margin-top:6px;font-weight:700;color:#b6ff1a}
 .count{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--pink);color:#fff;font-size:13px;text-align:center;margin-left:4px}
 nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121a}
 .reacts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
@@ -81,31 +83,43 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
 .react.on{background:var(--lime);color:#16121a}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .cookie{position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);z-index:40}
-.notice-local{background:var(--lime);color:#16121a;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-weight:600;font-size:15px}
+
+/* ===== jelly lava lamp ===== */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:26px 26px;background-position:0 0}
-.bg::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:0}
-.lava{position:absolute;inset:0;filter:url(#goo);opacity:.9}
-:root[data-theme="dark"] .lava{opacity:.65}
-.blob{position:absolute;border-radius:50%;will-change:transform;background-image:radial-gradient(circle at 30% 26%,rgba(255,255,255,.75) 0,rgba(255,255,255,.25) 18%,transparent 38%),radial-gradient(circle at 70% 82%,rgba(0,0,0,.18) 0,transparent 55%);box-shadow:inset -10px -14px 30px rgba(0,0,0,.12),0 0 60px 6px currentColor;background-blend-mode:normal}
-.shine{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);animation:sweep 9s ease-in-out infinite;mix-blend-mode:soft-light;pointer-events:none}
-@keyframes sweep{0%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
-.b1{width:240px;height:240px;background-color:var(--pink);color:var(--pink);left:8%;bottom:-260px;animation:rise1 19s ease-in-out infinite}
-.b2{width:180px;height:180px;background-color:var(--lime);color:var(--lime);left:62%;bottom:-220px;animation:rise2 23s ease-in-out infinite;animation-delay:-7s}
-.b3{width:300px;height:300px;background-color:var(--sky);color:var(--sky);left:32%;bottom:-340px;animation:rise3 28s ease-in-out infinite;animation-delay:-13s}
-.b4{width:140px;height:140px;background-color:var(--pink);color:var(--pink);left:82%;bottom:-180px;animation:rise4 17s ease-in-out infinite;animation-delay:-4s}
-@keyframes rise1{0%,100%{transform:translate(0,0) scale(1)}35%{transform:translate(60px,-70vh) scale(1.2,.9)}70%{transform:translate(-40px,-105vh) scale(.9,1.15)}}
-@keyframes rise2{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(-70px,-85vh) scale(.9,1.2)}75%{transform:translate(30px,-110vh) scale(1.15,.9)}}
-@keyframes rise3{0%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(-50px,-60vh) scale(1.1,.95)}65%{transform:translate(70px,-100vh) scale(.9,1.1)}}
-@keyframes rise4{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-60px,-90vh) scale(1.2,.85)}80%{transform:translate(20px,-115vh) scale(.95,1.1)}}
-.b5{width:200px;height:200px;background-color:var(--lime);color:var(--lime);left:-4%;bottom:-240px;animation:rise2 21s ease-in-out infinite;animation-delay:-9s}
-.b6{width:260px;height:260px;background-color:var(--sky);color:var(--sky);left:72%;bottom:-300px;animation:rise1 25s ease-in-out infinite;animation-delay:-15s}
-.b7{width:160px;height:160px;background-color:var(--pink);color:var(--pink);left:46%;bottom:-200px;animation:rise4 18s ease-in-out infinite;animation-delay:-2s}
-.b8{width:220px;height:220px;background-color:var(--lime);color:var(--lime);left:20%;bottom:-260px;animation:rise3 24s ease-in-out infinite;animation-delay:-11s}
-.b9{width:120px;height:120px;background-color:var(--sky);color:var(--sky);left:90%;bottom:-160px;animation:rise2 16s ease-in-out infinite;animation-delay:-6s}
-.b10{width:280px;height:280px;background-color:var(--pink);color:var(--pink);left:54%;bottom:-320px;animation:rise3 29s ease-in-out infinite;animation-delay:-18s}
-.b11{width:150px;height:150px;background-color:var(--lime);color:var(--lime);left:36%;bottom:-190px;animation:rise1 20s ease-in-out infinite;animation-delay:-5s}
-.b12{width:190px;height:190px;background-color:var(--sky);color:var(--sky);left:6%;bottom:-230px;animation:rise4 22s ease-in-out infinite;animation-delay:-12s}
-@media (max-width:600px){.blob{transform-origin:center}.b1,.b3,.b6,.b10{width:150px;height:150px}.b5,.b8,.b12{width:120px;height:120px}}
+.lava{position:absolute;inset:0;filter:url(#goo);opacity:.92}
+:root[data-theme="dark"] .lava{opacity:.7}
+.blob{position:absolute;will-change:transform,border-radius;border-radius:46% 54% 52% 48% / 50% 46% 54% 50%;background-image:radial-gradient(circle at 30% 26%,rgba(255,255,255,.8) 0,rgba(255,255,255,.28) 18%,transparent 40%),radial-gradient(circle at 70% 82%,rgba(0,0,0,.2) 0,transparent 55%);box-shadow:inset -12px -16px 34px rgba(0,0,0,.14),0 0 70px 8px currentColor}
+@keyframes jelly{
+  0%,100%{border-radius:46% 54% 52% 48% / 50% 46% 54% 50%}
+  20%{border-radius:58% 42% 46% 54% / 44% 58% 42% 56%}
+  40%{border-radius:42% 58% 60% 40% / 56% 42% 58% 44%}
+  60%{border-radius:54% 46% 40% 60% / 46% 54% 46% 54%}
+  80%{border-radius:48% 52% 56% 44% / 60% 40% 60% 40%}
+}
+@keyframes squish{
+  0%,100%{scale:1 1}
+  25%{scale:1.14 .88}
+  50%{scale:.9 1.14}
+  75%{scale:1.1 .92}
+}
+.blob{animation-composition:replace}
+.b1{width:240px;height:240px;background-color:var(--pink);color:var(--pink);left:8%;bottom:-260px;animation:rise1 19s ease-in-out infinite,jelly 5s ease-in-out infinite,squish 3.2s ease-in-out infinite}
+.b2{width:180px;height:180px;background-color:var(--lime);color:var(--lime);left:62%;bottom:-220px;animation:rise2 23s ease-in-out infinite -7s,jelly 6s ease-in-out infinite -2s,squish 2.8s ease-in-out infinite -1s}
+.b3{width:300px;height:300px;background-color:var(--sky);color:var(--sky);left:32%;bottom:-340px;animation:rise3 28s ease-in-out infinite -13s,jelly 7s ease-in-out infinite -3s,squish 3.6s ease-in-out infinite -2s}
+.b4{width:140px;height:140px;background-color:var(--pink);color:var(--pink);left:82%;bottom:-180px;animation:rise4 17s ease-in-out infinite -4s,jelly 4.5s ease-in-out infinite -1s,squish 2.6s ease-in-out infinite -.5s}
+.b5{width:200px;height:200px;background-color:var(--lime);color:var(--lime);left:-4%;bottom:-240px;animation:rise2 21s ease-in-out infinite -9s,jelly 5.5s ease-in-out infinite -4s,squish 3s ease-in-out infinite -1.5s}
+.b6{width:260px;height:260px;background-color:var(--sky);color:var(--sky);left:72%;bottom:-300px;animation:rise1 25s ease-in-out infinite -15s,jelly 6.5s ease-in-out infinite -2.5s,squish 3.4s ease-in-out infinite -2.2s}
+.b7{width:160px;height:160px;background-color:var(--pink);color:var(--pink);left:46%;bottom:-200px;animation:rise4 18s ease-in-out infinite -2s,jelly 4.8s ease-in-out infinite -3.5s,squish 2.7s ease-in-out infinite -.8s}
+.b8{width:220px;height:220px;background-color:var(--lime);color:var(--lime);left:20%;bottom:-260px;animation:rise3 24s ease-in-out infinite -11s,jelly 5.8s ease-in-out infinite -1.5s,squish 3.1s ease-in-out infinite -2.6s}
+.b9{width:120px;height:120px;background-color:var(--sky);color:var(--sky);left:90%;bottom:-160px;animation:rise2 16s ease-in-out infinite -6s,jelly 4.2s ease-in-out infinite -2s,squish 2.5s ease-in-out infinite -1.2s}
+.b10{width:280px;height:280px;background-color:var(--pink);color:var(--pink);left:54%;bottom:-320px;animation:rise3 29s ease-in-out infinite -18s,jelly 7.2s ease-in-out infinite -4.5s,squish 3.8s ease-in-out infinite -3s}
+.b11{width:150px;height:150px;background-color:var(--lime);color:var(--lime);left:36%;bottom:-190px;animation:rise1 20s ease-in-out infinite -5s,jelly 5.2s ease-in-out infinite -.5s,squish 2.9s ease-in-out infinite -1.8s}
+.b12{width:190px;height:190px;background-color:var(--sky);color:var(--sky);left:6%;bottom:-230px;animation:rise4 22s ease-in-out infinite -12s,jelly 6.2s ease-in-out infinite -3s,squish 3.3s ease-in-out infinite -2.4s}
+@keyframes rise1{0%,100%{transform:translate(0,0)}35%{transform:translate(60px,-70vh)}70%{transform:translate(-40px,-105vh)}}
+@keyframes rise2{0%,100%{transform:translate(0,0)}40%{transform:translate(-70px,-85vh)}75%{transform:translate(30px,-110vh)}}
+@keyframes rise3{0%,100%{transform:translate(0,0)}30%{transform:translate(-50px,-60vh)}65%{transform:translate(70px,-100vh)}}
+@keyframes rise4{0%,100%{transform:translate(0,0)}45%{transform:translate(-60px,-90vh)}80%{transform:translate(20px,-115vh)}}
+@media (max-width:600px){.b1,.b3,.b6,.b10{width:150px;height:150px}.b5,.b8,.b12{width:120px;height:120px}}
 .lavaname{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;filter:url(#goo);opacity:0;transition:opacity .6s}
 .lavaname.on{opacity:1}
 .lavaname span{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-0.03em;line-height:1;font-size:clamp(48px,17vw,170px);max-width:92vw;overflow-wrap:anywhere;text-align:center;color:var(--pink);text-shadow:8px 6px 0 var(--lime),-6px -5px 0 var(--sky);animation:wobble 3s ease-in-out infinite alternate}
@@ -114,7 +128,7 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 60 -26"/></filter></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="11" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 40 -16"/></filter></defs></svg>
 <div class="bg" aria-hidden="true"><div class="lava"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span><span class="blob b5"></span><span class="blob b6"></span><span class="blob b7"></span><span class="blob b8"></span><span class="blob b9"></span><span class="blob b10"></span><span class="blob b11"></span><span class="blob b12"></span></div></div>
 <div class="lavaname" id="lavaName" aria-hidden="true"><span id="lavaNameText"></span></div>
 <a class="skip" href="#main">Skip to content</a>
@@ -143,7 +157,6 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
 <section id="tab-send" class="card">
   <h2>Send a signal</h2>
   <p class="sub">Pick one, add a note if you want, and send it.</p>
-  <div class="notice-local">Heads up: for now, signals are saved only on this device. They reach someone else only if they use this same browser.</div>
   <label for="toName">Who is it for? Their anon name</label>
   <input id="toName" maxlength="24" placeholder="e.g. quietfox42" autocomplete="off">
   <label>What are you sending?</label>
@@ -165,13 +178,13 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
 
 <section id="tab-inbox" class="card hidden">
   <h2>My inbox</h2>
-  <p class="sub">Signals sent to your anon name, on this device.</p>
+  <p class="sub">Signals sent to your anon name.</p>
   <div id="inboxList"></div>
 </section>
 
 <section id="tab-wall" class="card hidden">
   <h2>Public wall</h2>
-  <p class="sub">Say something. Links are blocked. One post every few seconds. For now, the wall is only visible on this device.</p>
+  <p class="sub">Say something. Links are blocked. One post every few seconds.</p>
   <label for="wallText">Your comment</label>
   <textarea id="wallText" maxlength="200" placeholder="Keep it kind"></textarea>
   <div class="err" id="wallErr" role="alert"></div>
@@ -182,7 +195,6 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
 <section id="tab-link" class="card hidden">
   <h2>My link</h2>
   <p class="sub">Your personal link. Put it on your socials.</p>
-  <div class="notice-local">Heads up: until a server is added, a signal sent through your link is saved on the sender's device, so you won't see it in your inbox.</div>
   <div class="share" id="shareUrl"></div>
   <button class="btn" id="copyBtn">Copy link</button>
   <button class="btn ghost" id="shareBtn">Share</button>
@@ -194,16 +206,12 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
 </div>
 
 <dialog id="aboutM"><h2>About</h2><p>lowkey is a tiny anonymous signals site. No accounts, no emails, no tracking. Your name is made up and lives only in your browser.</p><button class="btn ghost" data-close>Close</button></dialog>
-<dialog id="faqM"><h2>FAQ</h2><p><b>Who can see who I am?</b> Nobody. You get a random name, and you can change it any time.</p><p><b>Where is my stuff saved?</b> In this browser on this device. Clearing your browser data clears it.</p><p><b>Can I get signals from other people?</b> Only from people using the same browser. This version has no server.</p><button class="btn ghost" data-close>Close</button></dialog>
-<dialog id="privM"><h2>Privacy</h2><p>We collect nothing. No cookies, no analytics, no sign-up. Your anon name, signals and comments are stored in your browser's local storage and never leave your device.</p><button class="btn ghost" data-close>Close</button></dialog>
+<dialog id="faqM"><h2>FAQ</h2><p><b>Who can see who I am?</b> Nobody. You get a random name, and you can change it any time.</p><p><b>Where is my stuff saved?</b> Your name is saved in this browser. Signals and wall posts are saved on a server so other people can receive them.</p><p><b>Can I get signals from other people?</b> Yes. Share your link, and anyone can send you a signal from any phone or browser.</p><button class="btn ghost" data-close>Close</button></dialog>
+<dialog id="privM"><h2>Privacy</h2><p>We use no cookies, no analytics and no sign-up. Your anon name stays in your browser. Signals and wall posts are stored on a server so other people can receive them.</p><button class="btn ghost" data-close>Close</button></dialog>
 <dialog id="termsM"><h2>Terms</h2><p>Be kind. No harassment, no links, no spam. This is a hobby project, provided as is.</p><button class="btn ghost" data-close>Close</button></dialog>
 <dialog id="nameM"><h2>Your anon name</h2><p>Pick any name, or keep the random one.</p><input id="nameInput" maxlength="24" autocomplete="off"><div class="err" id="nameErr" role="alert"></div><button class="btn" id="nameSave">Save name</button> <button class="btn ghost" id="nameRandom">Random</button> <button class="btn ghost" data-close>Close</button></dialog>
-<div class="cookie hidden" id="notice"><b>Heads up.</b> This site saves your name and posts in your browser. Nothing is sent anywhere. <button class="btn" id="noticeOk" style="margin-top:8px">Got it</button></div>
+<div class="cookie hidden" id="notice"><b>Heads up.</b> Your name is saved in your browser. Signals and posts are sent to a server so others can see them. <button class="btn" id="noticeOk" style="margin-top:8px">Got it</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<!-- PART TWO: paste the script block from part two here, just before </body> -->
-</body>
-</html>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
