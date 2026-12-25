@@ -204,8 +204,13 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
 <!-- PART TWO: paste the script block from part two here, just before </body> -->
 </body>
 </html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
+  var SUPABASE_URL='https://hrufqauyphisqivsucws.supabase.co';
+  var SUPABASE_KEY='sb_publishable_t7J1UAQHvv-05KFUxtnoAw_EtyVW3Wu';
+  var db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
   var $=function(s){return document.querySelector(s)};
   var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
   var store={
@@ -214,7 +219,7 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
   };
   var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
-  /* theme: saved choice wins, otherwise follow the phone */
+  /* theme */
   var mq=window.matchMedia('(prefers-color-scheme: dark)');
   function setTheme(t){
     document.documentElement.setAttribute('data-theme',t);
@@ -256,6 +261,7 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
     var v=$('#nameInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
     if(v.length<3){$('#nameErr').textContent='Use at least 3 letters or numbers.';return}
     me=v;store.set('me',me);store.set('named',true);showMe();$('#nameM').close();toast('Name saved: @'+me);
+    updateCount();
   };
 
   /* first visit: ask for a name right away */
@@ -269,60 +275,63 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
   if(!store.get('noticeOk',false))$('#notice').classList.remove('hidden');
   $('#noticeOk').onclick=function(){store.set('noticeOk',true);$('#notice').classList.add('hidden')};
 
-  /* send a signal */
+  /* send a signal: saved to Supabase */
   var type='crush',vis='unknown',lastSend=0;
   $$('#typePick .pick').forEach(function(b){b.onclick=function(){type=b.dataset.type;$$('#typePick .pick').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
   $$('#visPick .pick').forEach(function(b){b.onclick=function(){vis=b.dataset.vis;$$('#visPick .pick').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
   var LABEL={friend:['Just a friend','t-friend'],wanna:['Wanna be friends','t-wanna'],crush:['I have a crush on you','t-crush']};
-  $('#sendBtn').onclick=function(){
+  $('#sendBtn').onclick=async function(){
     var to=$('#toName').value.trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,'');
     var note=$('#note').value.trim();var err=$('#sendErr');
     if(!to){err.textContent='Type the anon name of who it is for.';return}
     if(/https?:|www\./i.test(note)){err.textContent='Links are not allowed in notes.';return}
     if(Date.now()-lastSend<3000){err.textContent='Slow down. Wait a few seconds.';return}
     err.textContent='';lastSend=Date.now();
-    var all=store.get('signals',[]);
-    all.push({to:to,from:vis==='known'?me:null,type:type,note:note,at:Date.now()});
-    store.set('signals',all);
+    var res=await db.from('signals').insert({to_name:to,from_name:vis==='known'?me:null,type:type,note:note});
+    if(res.error){err.textContent='Could not send. Try again.';lastSend=0;return}
     $('#note').value='';toast('Signal sent to @'+to);
+    confetti();streak();
   };
 
-  function drawInbox(){
-    var mine=store.get('signals',[]).filter(function(s){return s.to===me}).reverse();
-    $('#inboxList').innerHTML=mine.length?mine.map(function(s){
-      return '<div class="item"><div class="meta"><span><span class="tag '+LABEL[s.type][1]+'">'+LABEL[s.type][0]+'</span>from '+(s.from?'@'+esc(s.from):'someone')+'</span><span>'+ago(s.at)+'</span></div>'+(s.note?'<p>'+esc(s.note)+'</p>':'')+'</div>';
-    }).join(''):'<div class="empty">Nothing yet. Send one to your own name to test it.</div>';
+  /* inbox: read from Supabase */
+  async function drawInbox(){
+    var box=$('#inboxList');
+    box.innerHTML='<div class="empty">Loading...</div>';
+    var res=await db.from('signals').select('*').eq('to_name',me).order('created_at',{ascending:false}).limit(100);
+    if(res.error){box.innerHTML='<div class="empty">Could not load. Try again.</div>';return}
+    var rows=res.data||[];
+    box.innerHTML=rows.length?rows.map(function(s){
+      return '<div class="item"><div class="meta"><span><span class="tag '+LABEL[s.type][1]+'">'+LABEL[s.type][0]+'</span>from '+(s.from_name?'@'+esc(s.from_name):'someone')+'</span><span>'+ago(new Date(s.created_at).getTime())+'</span></div>'+(s.note?'<p>'+esc(s.note)+'</p>':'')+'</div>';
+    }).join(''):'<div class="empty">Nothing yet. Share your link so people can send you one.</div>';
   }
 
-  /* wall: every comment carries its own id, reactions hang off that id */
+  /* wall: saved to Supabase, reactions stay on this device and hang off each comment id */
   var EMO=['\u2764\uFE0F','\uD83D\uDD25','\uD83D\uDE02','\uD83E\uDD79','\uD83D\uDC40'];
   var lastPost=0;
-  $('#wallBtn').onclick=function(){
+  $('#wallBtn').onclick=async function(){
     var t=$('#wallText').value.trim();var err=$('#wallErr');
     if(!t){err.textContent='Write something first.';return}
     if(/https?:|www\./i.test(t)){err.textContent='Links are not allowed.';return}
     if(Date.now()-lastPost<3000){err.textContent='Slow down. Wait a few seconds.';return}
     err.textContent='';lastPost=Date.now();
-    var w=store.get('wall',[]);w.push({by:me,text:t,at:Date.now(),id:Date.now()+'-'+Math.random().toString(36).slice(2,6)});
-    store.set('wall',w);$('#wallText').value='';drawWall();
+    var res=await db.from('wall').insert({by_name:me,text:t});
+    if(res.error){err.textContent='Could not post. Try again.';lastPost=0;return}
+    $('#wallText').value='';drawWall();
   };
   function reactBar(id){
     var mine=store.get('reacts',{})[id]||{};
     return '<div class="reacts">'+EMO.map(function(e,i){
-      return '<button class="react'+(mine[i]?' on':'')+'" data-r="'+esc(id)+'" data-i="'+i+'" aria-pressed="'+(mine[i]?'true':'false')+'" aria-label="React '+(mine[i]?'(yours)':'')+'">'+e+'</button>';
+      return '<button class="react'+(mine[i]?' on':'')+'" data-r="'+esc(id)+'" data-i="'+i+'" aria-pressed="'+(mine[i]?'true':'false')+'" aria-label="React">'+e+'</button>';
     }).join('')+'</div>';
   }
-  function drawWall(){
-    var w=store.get('wall',[]).slice().reverse();
-    $('#wallList').innerHTML=w.length?w.map(function(c){
-      return '<div class="item" data-id="'+esc(c.id)+'"><div class="meta"><span>@'+esc(c.by)+'</span><span>'+ago(c.at)+(c.by===me?' <a href="#" data-del="'+esc(c.id)+'">delete</a>':'')+'</span></div><p>'+esc(c.text)+'</p>'+reactBar(c.id)+'</div>';
+  async function drawWall(){
+    var box=$('#wallList');
+    var res=await db.from('wall').select('*').order('created_at',{ascending:false}).limit(100);
+    if(res.error){box.innerHTML='<div class="empty">Could not load the wall. Try again.</div>';return}
+    var w=res.data||[];
+    box.innerHTML=w.length?w.map(function(c){
+      return '<div class="item" data-id="'+esc(c.id)+'"><div class="meta"><span>@'+esc(c.by_name)+'</span><span>'+ago(new Date(c.created_at).getTime())+'</span></div><p>'+esc(c.text)+'</p>'+reactBar(c.id)+'</div>';
     }).join(''):'<div class="empty">No comments yet. Be first.</div>';
-    $$('[data-del]').forEach(function(a){a.onclick=function(e){
-      e.preventDefault();
-      store.set('wall',store.get('wall',[]).filter(function(c){return c.id!==a.dataset.del}));
-      var r=store.get('reacts',{});delete r[a.dataset.del];store.set('reacts',r);
-      drawWall();
-    }});
     $$('.react').forEach(function(b){b.onclick=function(){
       var all=store.get('reacts',{}),m=all[b.dataset.r]||{};
       m[b.dataset.i]=!m[b.dataset.i];all[b.dataset.r]=m;store.set('reacts',all);drawWall();
@@ -339,22 +348,20 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
     if(navigator.share)navigator.share({title:'lowkey',text:'Send me a signal',url:u}).catch(function(){});else toast('Sharing is not supported here. Use Copy.');
   };
 
-  /* open someone's link: #u/name fills in the send form and stays on Send */
+  /* open someone's link: fills the name and stays on Send */
   function route(){
     var h=location.hash.replace(/^#/,'');
     if(h.indexOf('u/')===0){$('#toName').value=decodeURIComponent(h.slice(2));tab('send')}
   }
   window.addEventListener('hashchange',route);route();
 
-  /* ===== background: lava lamp blobs live in the CSS ===== */
+  /* rainbow secret */
   var rainbow=false;
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* secret: tap the logo 10 times for rainbow mode */
   var taps=0,tapT;
   $('#logo').onclick=function(){taps++;clearTimeout(tapT);tapT=setTimeout(function(){taps=0},1500);if(taps>=10){taps=0;rainbow=!rainbow;document.querySelector('.lava').style.filter=rainbow?'url(#goo) hue-rotate(120deg) saturate(1.4)':'url(#goo)';toast(rainbow?'Rainbow mode on':'Rainbow mode off')}};
 
-  /* ===== lava spells the name when someone saves it ===== */
+  /* lava spells the name */
   var nameT;
   function lavaSpell(n){
     var box=$('#lavaName');$('#lavaNameText').textContent=n;
@@ -365,7 +372,7 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
     setTimeout(function(){if(!$('#nameM').open)lavaSpell(me)},60);
   });
 
-  /* ===== confetti ===== */
+  /* confetti */
   var cc=document.createElement('canvas');cc.id='confetti';document.body.appendChild(cc);
   var cctx=cc.getContext('2d'),bits=[];
   function confetti(){
@@ -380,13 +387,12 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
       if(bits.length)requestAnimationFrame(tick);else cctx.clearRect(0,0,cc.width,cc.height);
     })();
   }
-  $('#sendBtn').addEventListener('click',function(){if(!$('#sendErr').textContent&&$('#toName').value.trim())setTimeout(function(){if(!$('#sendErr').textContent){confetti();streak()}},30)});
 
-  /* ===== surprise line ===== */
+  /* surprise line */
   var LINES=['Someone out there is thinking about you.','Today is a good day to say it.','Small signals, big feelings.','Your people are closer than you think.','Be brave for ten seconds.','Not every crush needs a speech.','Say it lowkey. Mean it loudly.'];
   $('#vibeLine').textContent=LINES[Math.floor(Math.random()*LINES.length)];
 
-  /* ===== streak: days in a row you sent a signal ===== */
+  /* streak */
   function dayKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
   function streak(){
     var s=store.get('streak',{last:null,n:0}),now=new Date(),today=dayKey(now);
@@ -402,19 +408,20 @@ nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121
   }
   showStreak();
 
-  /* ===== inbox counter ===== */
-  function updateCount(){
-    var seen=store.get('seen',0),mine=store.get('signals',[]).filter(function(s){return s.to===me});
-    var unread=Math.max(0,mine.length-seen),el=$('#inboxCount');
+  /* inbox counter: counts signals from Supabase, remembers how many you have seen */
+  async function updateCount(){
+    var res=await db.from('signals').select('id',{count:'exact',head:true}).eq('to_name',me);
+    if(res.error)return;
+    var seen=store.get('seen:'+me,0),unread=Math.max(0,(res.count||0)-seen),el=$('#inboxCount');
     el.textContent=unread;el.classList.toggle('hidden',unread===0);
   }
   updateCount();
-  setInterval(updateCount,2000);
-  $$('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){
-    if(b.dataset.tab==='inbox'){store.set('seen',store.get('signals',[]).filter(function(s){return s.to===me}).length);updateCount()}
+  setInterval(updateCount,15000);
+  $$('nav.tabs button').forEach(function(b){b.addEventListener('click',async function(){
+    if(b.dataset.tab==='inbox'){
+      var res=await db.from('signals').select('id',{count:'exact',head:true}).eq('to_name',me);
+      if(!res.error){store.set('seen:'+me,res.count||0);updateCount()}
+    }
   })});
-
-  /* first-time name save now stays on Send, so you can send before you copy your link.
-     The old jump to the My link tab is gone. */
 })();
 </script>
