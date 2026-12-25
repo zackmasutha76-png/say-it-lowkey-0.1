@@ -38,7 +38,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;padding
 .hero{padding:28px 0 8px}
 .hero h1{font-size:clamp(44px,12vw,84px)}
 .hero h1 span{display:inline-block;background:var(--pink);color:#fff;padding:0 .15em;transform:rotate(-2deg)}
-.hero p{margin-top:16px;max-width:30ch;color:var(--muted);font-size:19px}
+.hero p{margin-top:16px;max-width:30ch;color:#b6ff1a;font-size:19px;font-weight:600;text-shadow:-1px -1px 0 #16121a,1px -1px 0 #16121a,-1px 1px 0 #16121a,1px 1px 0 #16121a,0 2px 8px rgba(0,0,0,.35)}
 nav.tabs{display:flex;gap:8px;margin:28px 0 18px;overflow-x:auto;padding-bottom:6px}
 nav.tabs button{white-space:nowrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer;font-weight:600;min-height:44px}
 nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);box-shadow:var(--shadow)}
@@ -72,26 +72,54 @@ dialog{border:2px solid var(--line);border-radius:18px;background:var(--card);co
 dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog h2{font-size:26px;margin-bottom:10px}
 dialog p{margin-bottom:10px}
+.hero p.vibe{margin-top:10px;font-weight:700;color:#b6ff1a}
+.hero p.streak{margin-top:6px;font-weight:700;color:#b6ff1a}
+.count{display:inline-block;min-width:22px;padding:0 6px;border-radius:999px;background:var(--pink);color:#fff;font-size:13px;text-align:center;margin-left:4px}
+nav.tabs button[aria-selected="true"] .count{background:var(--lime);color:#16121a}
+.reacts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.react{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;font-size:15px;min-height:36px}
+.react.on{background:var(--lime);color:#16121a}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .cookie{position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);z-index:40}
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:26px 26px;background-position:0 0}
-.bg::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:.9}
-.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;will-change:transform}
-.b1{width:420px;height:420px;background:var(--pink);top:-120px;left:-100px;animation:drift1 22s ease-in-out infinite alternate}
-.b2{width:360px;height:360px;background:var(--lime);bottom:-100px;right:-80px;animation:drift2 26s ease-in-out infinite alternate}
-.b3{width:300px;height:300px;background:var(--sky);top:40%;left:55%;animation:drift3 30s ease-in-out infinite alternate}
-:root[data-theme="dark"] .blob{opacity:.32}
-@keyframes drift1{to{transform:translate(180px,140px) scale(1.15)}}
-@keyframes drift2{to{transform:translate(-200px,-120px) scale(1.2)}}
-@keyframes drift3{to{transform:translate(-160px,160px) scale(.85)}}
+.bg::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:0}
+.lava{position:absolute;inset:0;filter:url(#goo);opacity:.9}
+:root[data-theme="dark"] .lava{opacity:.65}
+.blob{position:absolute;border-radius:50%;will-change:transform;background-image:radial-gradient(circle at 30% 26%,rgba(255,255,255,.75) 0,rgba(255,255,255,.25) 18%,transparent 38%),radial-gradient(circle at 70% 82%,rgba(0,0,0,.18) 0,transparent 55%);box-shadow:inset -10px -14px 30px rgba(0,0,0,.12),0 0 60px 6px currentColor;background-blend-mode:normal}
+.shine{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);animation:sweep 9s ease-in-out infinite;mix-blend-mode:soft-light;pointer-events:none}
+@keyframes sweep{0%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.b1{width:240px;height:240px;background-color:var(--pink);color:var(--pink);left:8%;bottom:-260px;animation:rise1 19s ease-in-out infinite}
+.b2{width:180px;height:180px;background-color:var(--lime);color:var(--lime);left:62%;bottom:-220px;animation:rise2 23s ease-in-out infinite;animation-delay:-7s}
+.b3{width:300px;height:300px;background-color:var(--sky);color:var(--sky);left:32%;bottom:-340px;animation:rise3 28s ease-in-out infinite;animation-delay:-13s}
+.b4{width:140px;height:140px;background-color:var(--pink);color:var(--pink);left:82%;bottom:-180px;animation:rise4 17s ease-in-out infinite;animation-delay:-4s}
+@keyframes rise1{0%,100%{transform:translate(0,0) scale(1)}35%{transform:translate(60px,-70vh) scale(1.2,.9)}70%{transform:translate(-40px,-105vh) scale(.9,1.15)}}
+@keyframes rise2{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(-70px,-85vh) scale(.9,1.2)}75%{transform:translate(30px,-110vh) scale(1.15,.9)}}
+@keyframes rise3{0%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(-50px,-60vh) scale(1.1,.95)}65%{transform:translate(70px,-100vh) scale(.9,1.1)}}
+@keyframes rise4{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-60px,-90vh) scale(1.2,.85)}80%{transform:translate(20px,-115vh) scale(.95,1.1)}}
+.b5{width:200px;height:200px;background-color:var(--lime);color:var(--lime);left:-4%;bottom:-240px;animation:rise2 21s ease-in-out infinite;animation-delay:-9s}
+.b6{width:260px;height:260px;background-color:var(--sky);color:var(--sky);left:72%;bottom:-300px;animation:rise1 25s ease-in-out infinite;animation-delay:-15s}
+.b7{width:160px;height:160px;background-color:var(--pink);color:var(--pink);left:46%;bottom:-200px;animation:rise4 18s ease-in-out infinite;animation-delay:-2s}
+.b8{width:220px;height:220px;background-color:var(--lime);color:var(--lime);left:20%;bottom:-260px;animation:rise3 24s ease-in-out infinite;animation-delay:-11s}
+.b9{width:120px;height:120px;background-color:var(--sky);color:var(--sky);left:90%;bottom:-160px;animation:rise2 16s ease-in-out infinite;animation-delay:-6s}
+.b10{width:280px;height:280px;background-color:var(--pink);color:var(--pink);left:54%;bottom:-320px;animation:rise3 29s ease-in-out infinite;animation-delay:-18s}
+.b11{width:150px;height:150px;background-color:var(--lime);color:var(--lime);left:36%;bottom:-190px;animation:rise1 20s ease-in-out infinite;animation-delay:-5s}
+.b12{width:190px;height:190px;background-color:var(--sky);color:var(--sky);left:6%;bottom:-230px;animation:rise4 22s ease-in-out infinite;animation-delay:-12s}
+@media (max-width:600px){.blob{transform-origin:center}.b1,.b3,.b6,.b10{width:150px;height:150px}.b5,.b8,.b12{width:120px;height:120px}}
+.lavaname{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none;filter:url(#goo);opacity:0;transition:opacity .6s}
+.lavaname.on{opacity:1}
+.lavaname span{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-0.03em;line-height:1;font-size:clamp(48px,17vw,170px);max-width:92vw;overflow-wrap:anywhere;text-align:center;color:var(--pink);text-shadow:8px 6px 0 var(--lime),-6px -5px 0 var(--sky);animation:wobble 3s ease-in-out infinite alternate}
+@keyframes wobble{0%{transform:scale(.9) rotate(-2deg);letter-spacing:-0.06em}100%{transform:scale(1.05) rotate(2deg);letter-spacing:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 60 -26"/></filter></defs></svg>
+<div class="bg" aria-hidden="true"><div class="lava"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span><span class="blob b5"></span><span class="blob b6"></span><span class="blob b7"></span><span class="blob b8"></span><span class="blob b9"></span><span class="blob b10"></span><span class="blob b11"></span><span class="blob b12"></span></div></div>
+<div class="lavaname" id="lavaName" aria-hidden="true"><span id="lavaNameText"></span></div>
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap">
 <header class="top">
-  <div class="brand">low<b>key</b></div>
+  <div class="brand" id="logo" role="button" tabindex="0" aria-label="lowkey">low<b>key</b></div>
   <div class="tools">
     <button class="chip" id="themeBtn" aria-label="Switch light or dark">Dark</button>
     <button class="chip" id="meBtn" aria-label="Change your name">anon</button>
@@ -101,10 +129,12 @@ dialog p{margin-bottom:10px}
 <section class="hero">
   <h1>Say it <span>lowkey.</span></h1>
   <p>Send a friend, a wanna-be-friend or a crush signal. No account. Nobody sees who you are.</p>
+  <p class="vibe" id="vibeLine"></p>
+  <p class="streak hidden" id="streakLine"></p>
 </section>
 <nav class="tabs" role="tablist" aria-label="Sections">
   <button role="tab" data-tab="send" aria-selected="true">Send a signal</button>
-  <button role="tab" data-tab="inbox" aria-selected="false">My inbox</button>
+  <button role="tab" data-tab="inbox" aria-selected="false">My inbox <span class="count hidden" id="inboxCount">0</span></button>
   <button role="tab" data-tab="wall" aria-selected="false">Wall</button>
   <button role="tab" data-tab="link" aria-selected="false">My link</button>
 </nav>
@@ -291,142 +321,102 @@ dialog p{margin-bottom:10px}
     if(h.indexOf('u/')===0){$('#toName').value=decodeURIComponent(h.slice(2));tab('send')}
   }
   window.addEventListener('hashchange',route);route();
-})();
-</script>
-</body>
-</html>
-<dialog id="aboutM"><h2>About</h2><p>lowkey is a tiny anonymous signals site. No accounts, no emails, no tracking. Your name is made up and lives only in your browser.</p><button class="btn ghost" data-close>Close</button></dialog>
-<dialog id="faqM"><h2>FAQ</h2><p><b>Who can see who I am?</b> Nobody. You get a random name, and you can change it any time.</p><p><b>Where is my stuff saved?</b> In this browser on this device. Clearing your browser data clears it.</p><p><b>Can I get signals from other people?</b> Only from people using the same browser. This version has no server.</p><button class="btn ghost" data-close>Close</button></dialog>
-<dialog id="privM"><h2>Privacy</h2><p>We collect nothing. No cookies, no analytics, no sign-up. Your anon name, signals and comments are stored in your browser's local storage and never leave your device.</p><button class="btn ghost" data-close>Close</button></dialog>
-<dialog id="termsM"><h2>Terms</h2><p>Be kind. No harassment, no links, no spam. This is a hobby project, provided as is.</p><button class="btn ghost" data-close>Close</button></dialog>
-<dialog id="nameM"><h2>Your anon name</h2><p>Pick any name, or keep the random one.</p><input id="nameInput" maxlength="24" autocomplete="off"><div class="err" id="nameErr" role="alert"></div><button class="btn" id="nameSave">Save name</button> <button class="btn ghost" id="nameRandom">Random</button> <button class="btn ghost" data-close>Close</button></dialog>
-<div class="cookie hidden" id="notice"><b>Heads up.</b> This site saves your name and posts in your browser. Nothing is sent anywhere. <button class="btn" id="noticeOk" style="margin-top:8px">Got it</button></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>
-(function(){
-  var $=function(s){return document.querySelector(s)};
-  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
-  var store={
-    get:function(k,d){try{var v=localStorage.getItem('lowkey:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
-    set:function(k,v){try{localStorage.setItem('lowkey:'+k,JSON.stringify(v))}catch(e){}}
-  };
-  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 
-  /* theme: saved choice wins, otherwise follow the phone */
-  var mq=window.matchMedia('(prefers-color-scheme: dark)');
-  function setTheme(t){
-    document.documentElement.setAttribute('data-theme',t);
-    $('#themeBtn').textContent=t==='dark'?'Light':'Dark';
+  /* ===== background: lava lamp blobs live in the CSS ===== */
+  var rainbow=false;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+  /* secret: tap the logo 10 times for rainbow mode */
+  var taps=0,tapT;
+  $('#logo').onclick=function(){taps++;clearTimeout(tapT);tapT=setTimeout(function(){taps=0},1500);if(taps>=10){taps=0;rainbow=!rainbow;document.querySelector('.lava').style.filter=rainbow?'url(#goo) hue-rotate(120deg) saturate(1.4)':'url(#goo)';toast(rainbow?'Rainbow mode on':'Rainbow mode off')}};
+
+  /* ===== lava spells the name when someone saves it ===== */
+  var nameT;
+  function lavaSpell(n){
+    var box=$('#lavaName');$('#lavaNameText').textContent=n;
+    box.classList.add('on');clearTimeout(nameT);
+    nameT=setTimeout(function(){box.classList.remove('on')},3800);
   }
-  setTheme(store.get('theme',null)||(mq.matches?'dark':'light'));
-  mq.addEventListener&&mq.addEventListener('change',function(e){if(!store.get('theme',null))setTheme(e.matches?'dark':'light')});
-  $('#themeBtn').onclick=function(){
-    var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
-    store.set('theme',t);setTheme(t);
-  };
+  $('#nameSave').addEventListener('click',function(){
+    setTimeout(function(){if(!$('#nameM').open)lavaSpell(me)},60);
+  });
 
-  /* anon name */
-  var A=['quiet','soft','neon','pale','lucky','sleepy','wild','tiny','cosmic','velvet','salty','mellow'];
-  var B=['fox','moth','panda','comet','otter','ghost','pixel','cloud','tiger','lemon','robin','echo'];
-  function randName(){return A[Math.floor(Math.random()*A.length)]+B[Math.floor(Math.random()*B.length)]+Math.floor(10+Math.random()*90)}
-  var me=store.get('me',null);
-  if(!me){me=randName();store.set('me',me)}
-  function showMe(){$('#meBtn').textContent='@'+me;$('#shareUrl').textContent=location.href.split('#')[0]+'#u/'+encodeURIComponent(me)}
-  showMe();
-
-  function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('show')},2200)}
-  function ago(ts){var s=Math.floor((Date.now()-ts)/1000);if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return Math.floor(s/86400)+' d ago'}
-
-  /* tabs */
-  function tab(name){
-    $$('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===name)});
-    ['send','inbox','wall','link'].forEach(function(n){$('#tab-'+n).classList.toggle('hidden',n!==name)});
-    if(name==='inbox')drawInbox();if(name==='wall')drawWall();
+  /* ===== confetti ===== */
+  var cc=document.createElement('canvas');cc.id='confetti';document.body.appendChild(cc);
+  var cctx=cc.getContext('2d'),bits=[];
+  function confetti(){
+    if(reduce)return;
+    cc.width=window.innerWidth;cc.height=window.innerHeight;
+    var cols=['#ff2e63','#c6f432','#7ad7ff'];
+    for(var n=0;n<110;n++)bits.push({x:cc.width/2,y:cc.height*.7,vx:(Math.random()-.5)*14,vy:-Math.random()*16-4,s:5+Math.random()*6,c:cols[n%3],r:Math.random()*6,life:0});
+    (function tick(){
+      cctx.clearRect(0,0,cc.width,cc.height);
+      bits=bits.filter(function(b){return b.life<110});
+      bits.forEach(function(b){b.life++;b.vy+=.5;b.x+=b.vx;b.y+=b.vy;b.r+=.2;cctx.save();cctx.translate(b.x,b.y);cctx.rotate(b.r);cctx.fillStyle=b.c;cctx.fillRect(-b.s/2,-b.s/2,b.s,b.s*.6);cctx.restore()});
+      if(bits.length)requestAnimationFrame(tick);else cctx.clearRect(0,0,cc.width,cc.height);
+    })();
   }
-  $$('nav.tabs button').forEach(function(b){b.onclick=function(){tab(b.dataset.tab)}});
+  $('#sendBtn').addEventListener('click',function(){if(!$('#sendErr').textContent&&$('#toName').value.trim())setTimeout(function(){if(!$('#sendErr').textContent){confetti();streak()}},30)});
 
-  /* modals */
-  $$('[data-modal]').forEach(function(a){a.onclick=function(){$('#'+a.dataset.modal).showModal()}});
-  $$('[data-close]').forEach(function(b){b.onclick=function(){b.closest('dialog').close()}});
-  $('#meBtn').onclick=function(){$('#nameInput').value=me;$('#nameErr').textContent='';$('#nameM').showModal()};
-  $('#nameRandom').onclick=function(){$('#nameInput').value=randName()};
-  $('#nameSave').onclick=function(){
-    var v=$('#nameInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
-    if(v.length<3){$('#nameErr').textContent='Use at least 3 letters or numbers.';return}
-    me=v;store.set('me',me);store.set('named',true);showMe();$('#nameM').close();toast('Name saved: @'+me);
-  };
+  /* ===== surprise line ===== */
+  var LINES=['Someone out there is thinking about you.','Today is a good day to say it.','Small signals, big feelings.','Your people are closer than you think.','Be brave for ten seconds.','Not every crush needs a speech.','Say it lowkey. Mean it loudly.'];
+  $('#vibeLine').textContent=LINES[Math.floor(Math.random()*LINES.length)];
 
-  /* first visit: ask for a name right away */
-  if(!store.get('named',false)){
-    $('#nameInput').value='';$('#nameInput').placeholder='Type your name';$('#nameErr').textContent='';
-    $('#nameM').showModal();
-    $('#nameInput').focus();
+  /* ===== streak: days in a row you sent a signal ===== */
+  function dayKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+  function streak(){
+    var s=store.get('streak',{last:null,n:0}),now=new Date(),today=dayKey(now);
+    if(s.last!==today){
+      var y=new Date(now.getTime()-864e5);
+      s.n=(s.last===dayKey(y))?s.n+1:1;s.last=today;store.set('streak',s);
+    }
+    showStreak();
   }
-
-  /* notice */
-  if(!store.get('noticeOk',false))$('#notice').classList.remove('hidden');
-  $('#noticeOk').onclick=function(){store.set('noticeOk',true);$('#notice').classList.add('hidden')};
-
-  /* send a signal */
-  var type='crush',vis='unknown',lastSend=0;
-  $$('#typePick .pick').forEach(function(b){b.onclick=function(){type=b.dataset.type;$$('#typePick .pick').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
-  $$('#visPick .pick').forEach(function(b){b.onclick=function(){vis=b.dataset.vis;$$('#visPick .pick').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}});
-  var LABEL={friend:['Just a friend','t-friend'],wanna:['Wanna be friends','t-wanna'],crush:['I have a crush on you','t-crush']};
-  $('#sendBtn').onclick=function(){
-    var to=$('#toName').value.trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,'');
-    var note=$('#note').value.trim();var err=$('#sendErr');
-    if(!to){err.textContent='Type the anon name of who it is for.';return}
-    if(/https?:|www\./i.test(note)){err.textContent='Links are not allowed in notes.';return}
-    if(Date.now()-lastSend<3000){err.textContent='Slow down. Wait a few seconds.';return}
-    err.textContent='';lastSend=Date.now();
-    var all=store.get('signals',[]);
-    all.push({to:to,from:vis==='known'?me:null,type:type,note:note,at:Date.now()});
-    store.set('signals',all);
-    $('#note').value='';toast('Signal sent to @'+to);
-  };
-
-  function drawInbox(){
-    var mine=store.get('signals',[]).filter(function(s){return s.to===me}).reverse();
-    $('#inboxList').innerHTML=mine.length?mine.map(function(s){
-      return '<div class="item"><div class="meta"><span><span class="tag '+LABEL[s.type][1]+'">'+LABEL[s.type][0]+'</span>from '+(s.from?'@'+esc(s.from):'someone')+'</span><span>'+ago(s.at)+'</span></div>'+(s.note?'<p>'+esc(s.note)+'</p>':'')+'</div>';
-    }).join(''):'<div class="empty">Nothing yet. Send one to your own name to test it.</div>';
+  function showStreak(){
+    var s=store.get('streak',{last:null,n:0}),el=$('#streakLine');
+    if(s.n>=2){el.textContent='You have sent signals '+s.n+' days in a row.';el.classList.remove('hidden')}else el.classList.add('hidden');
   }
+  showStreak();
 
-  /* wall */
-  var lastPost=0;
-  $('#wallBtn').onclick=function(){
-    var t=$('#wallText').value.trim();var err=$('#wallErr');
-    if(!t){err.textContent='Write something first.';return}
-    if(/https?:|www\./i.test(t)){err.textContent='Links are not allowed.';return}
-    if(Date.now()-lastPost<3000){err.textContent='Slow down. Wait a few seconds.';return}
-    err.textContent='';lastPost=Date.now();
-    var w=store.get('wall',[]);w.push({by:me,text:t,at:Date.now(),id:Date.now()+'-'+Math.random().toString(36).slice(2,6)});
-    store.set('wall',w);$('#wallText').value='';drawWall();
-  };
-  function drawWall(){
-    var w=store.get('wall',[]).slice().reverse();
-    $('#wallList').innerHTML=w.length?w.map(function(c){
-      return '<div class="item"><div class="meta"><span>@'+esc(c.by)+'</span><span>'+ago(c.at)+(c.by===me?' <a href="#" data-del="'+c.id+'">delete</a>':'')+'</span></div><p>'+esc(c.text)+'</p></div>';
-    }).join(''):'<div class="empty">No comments yet. Be first.</div>';
-    $$('[data-del]').forEach(function(a){a.onclick=function(e){e.preventDefault();store.set('wall',store.get('wall',[]).filter(function(c){return c.id!==a.dataset.del}));drawWall()}});
+  /* ===== inbox counter ===== */
+  function updateCount(){
+    var seen=store.get('seen',0),mine=store.get('signals',[]).filter(function(s){return s.to===me});
+    var unread=Math.max(0,mine.length-seen),el=$('#inboxCount');
+    el.textContent=unread;el.classList.toggle('hidden',unread===0);
   }
+  updateCount();
+  setInterval(updateCount,2000);
+  $$('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){
+    if(b.dataset.tab==='inbox'){store.set('seen',store.get('signals',[]).filter(function(s){return s.to===me}).length);updateCount()}
+  })});
 
-  /* link tab */
-  $('#copyBtn').onclick=function(){
-    var u=$('#shareUrl').textContent;
-    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link copied')},function(){toast('Copy it by hand')});
-  };
-  $('#shareBtn').onclick=function(){
-    var u=$('#shareUrl').textContent;
-    if(navigator.share)navigator.share({title:'lowkey',text:'Send me a signal',url:u}).catch(function(){});else toast('Sharing is not supported here. Use Copy.');
-  };
+  /* ===== copy my link, one tap ===== */
+  var firstName=store.get('named',false);
+  $('#nameSave').addEventListener('click',function(){
+    if(!firstName&&store.get('named',false)){firstName=true;setTimeout(function(){tab('link');toast('Tap Copy link to share it')},300)}
+  });
 
-  /* open someone's link: #u/name fills in the send form */
-  function route(){
-    var h=location.hash.replace(/^#/,'');
-    if(h.indexOf('u/')===0){$('#toName').value=decodeURIComponent(h.slice(2));tab('send')}
+  /* ===== emoji reactions on wall comments ===== */
+  var EMO=['\u2764\uFE0F','\uD83D\uDD25','\uD83D\uDE02','\uD83E\uDD79','\uD83D\uDC40'];
+  function reactBar(id){
+    var all=store.get('reacts',{}),mine=all[id]||{};
+    return '<div class="reacts">'+EMO.map(function(e,i){return '<button class="react'+(mine[i]?' on':'')+'" data-r="'+id+'" data-i="'+i+'" aria-label="React">'+e+(mine[i]?' 1':'')+'</button>'}).join('')+'</div>';
   }
-  window.addEventListener('hashchange',route);route();
+  var oldDraw=drawWall;
+  drawWall=function(){
+    oldDraw();
+    $$('#wallList .item').forEach(function(el){
+      var del=el.querySelector('[data-del]'),id=null;
+      if(del)id=del.dataset.del;
+      else{var txt=el.querySelector('p').textContent;var w=store.get('wall',[]).filter(function(c){return c.text===txt})[0];if(w)id=w.id}
+      if(id)el.insertAdjacentHTML('beforeend',reactBar(id));
+    });
+    $$('.react').forEach(function(b){b.onclick=function(){
+      var all=store.get('reacts',{}),m=all[b.dataset.r]||{};
+      m[b.dataset.i]=!m[b.dataset.i];all[b.dataset.r]=m;store.set('reacts',all);drawWall();
+    }});
+  };
 })();
 </script>
 </body>
